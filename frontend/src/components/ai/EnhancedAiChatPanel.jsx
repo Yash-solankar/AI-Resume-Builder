@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, Send, User, Sparkles } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
@@ -8,9 +9,24 @@ import { apiRequest } from '@/lib/api';
 import MarkdownMessage from './MarkdownMessage';
 import ActionApprovalPrompt from './ActionApprovalPrompt';
 
-export default function EnhancedAiChatPanel({
+export default function EnhancedAiChatPanel(props) {
+
+  const params = useParams();
+  const resumeId = params?.resumeId;
+
+  return (
+    <ResumeChat
+      key={resumeId}
+      {...props}
+      resumeId={resumeId}
+    />
+  );
+}
+
+function ResumeChat({
   data: resumeData,
-  setData: setResumeData
+  setData: setResumeData,
+  resumeId,
 }) {
 
   const [messages, setMessages] = useState([
@@ -23,24 +39,29 @@ export default function EnhancedAiChatPanel({
   const [inputValue, setInputValue] = useState('');
   const [loading, setLoading] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
-  const [processingApproval, setProcessingApproval] = useState(false);
+  const [processingApproval, setProcessingApproval] =
+    useState(false);
 
   const chatContainerRef = useRef(null);
   const textareaRef = useRef(null);
 
-  // Scroll only inside the chat messages container
+  // Scroll only inside the chat panel
   useEffect(() => {
+
     const container = chatContainerRef.current;
 
     if (container) {
+
       container.scrollTo({
         top: container.scrollHeight,
         behavior: 'smooth',
       });
+
     }
+
   }, [messages, loading, pendingAction]);
 
-  // Resize textarea without increasing the chat panel height
+  // Automatically resize the textarea
   useEffect(() => {
 
     if (textareaRef.current) {
@@ -52,11 +73,12 @@ export default function EnhancedAiChatPanel({
           textareaRef.current.scrollHeight,
           120
         ) + 'px';
+
     }
 
   }, [inputValue]);
 
-  // Send request to AI backend
+  // Send message to Python AI service
   const sendMessage = async (
     messageText,
     approvedActionId = null
@@ -64,49 +86,79 @@ export default function EnhancedAiChatPanel({
 
     try {
 
+      // IMPORTANT: Never send requests without a resume ID.
+      if (
+        typeof resumeId !== 'string' ||
+        !resumeId.trim()
+      ) {
+
+        throw new Error(
+          'Resume ID is missing. Please reopen your resume.'
+        );
+
+      }
+
       const response = await apiRequest('/ai/chat', {
+
         method: 'POST',
 
         body: JSON.stringify({
+
           message: messageText,
+
           history: [],
-          resumeData,
+
+          // IMPORTANT: Pass the actual resume ID
+          resumeData: {
+            ...resumeData,
+            _id: resumeId,
+          },
+
           approvedActionId,
+
         }),
+
       });
 
-      setMessages(prev => [
-        ...prev,
+      setMessages(previous => [
+        ...previous,
         {
           sender: 'ai',
-          text: response.response
-        }
+          text: response.response,
+        },
       ]);
 
-      // Human-in-the-loop approval
+      // Handle approval
       if (
         response.requiresApproval &&
         response.pendingAction
       ) {
+
         setPendingAction(response.pendingAction);
 
       } else {
+
         setPendingAction(null);
+
       }
 
-      // Update resume without scrolling the main page
+      // Apply resume updates
       if (response.updatedResumeData) {
-        setResumeData(response.updatedResumeData);
+
+        setResumeData(
+          response.updatedResumeData
+        );
+
       }
 
       return response;
 
     } catch (error) {
 
-      console.error('AI Chat Error:', error);
+      console.error('AI Chat Error:', error.message);
 
-      setMessages(prev => [
-        ...prev,
+      setMessages(previous => [
+        ...previous,
         {
           sender: 'ai',
           text: `😕 Connection issue. Please try again.\n\n**Error:** ${error.message}`,
@@ -114,11 +166,13 @@ export default function EnhancedAiChatPanel({
       ]);
 
       throw error;
+
     }
+
   };
 
   // Handle user message
-  const handleSendMessage = async (e) => {
+  const handleSendMessage = async e => {
 
     e.preventDefault();
 
@@ -130,75 +184,94 @@ export default function EnhancedAiChatPanel({
 
     const currentInput = inputValue;
 
-    setMessages(prev => [
-      ...prev,
+    setMessages(previous => [
+      ...previous,
       {
         sender: 'user',
-        text: currentInput
-      }
+        text: currentInput,
+      },
     ]);
 
     setInputValue('');
     setLoading(true);
 
-    // Prevent browser from scrolling to focused input
     textareaRef.current?.blur();
 
     try {
+
       await sendMessage(currentInput);
 
     } catch {
-      // Error message is already handled in sendMessage
+
+      // Error already displayed in chat.
+
     } finally {
+
       setLoading(false);
+
     }
+
   };
 
-  // Approve pending AI action
-  const handleApproveAction = async (actionId) => {
+  // Approve action
+  const handleApproveAction = async actionId => {
+
+    if (processingApproval) return;
 
     setProcessingApproval(true);
 
     try {
 
       await sendMessage('', actionId);
-      setPendingAction(null);
 
     } catch {
-      // Keep approval available if request fails
+
+      // Keep approval available on failure.
+
     } finally {
+
       setProcessingApproval(false);
+
     }
+
   };
 
-  // Reject pending AI action
+  // Reject action
   const handleRejectAction = () => {
 
     setPendingAction(null);
 
-    setMessages(prev => [
-      ...prev,
+    setMessages(previous => [
+      ...previous,
       {
         sender: 'ai',
-        text: "No problem! Action cancelled. What else can I help with?"
-      }
+        text: "No problem! Action cancelled. What else can I help with?",
+      },
     ]);
+
   };
 
-  // Enter to send, Shift + Enter for new line
-  const handleKeyDown = (e) => {
+  // Enter to send a message
+  const handleKeyDown = e => {
 
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (
+      e.key === 'Enter' &&
+      !e.shiftKey
+    ) {
+
       e.preventDefault();
+
       handleSendMessage(e);
+
     }
+
   };
 
   return (
 
     <div className="flex flex-col h-full min-h-0 overflow-hidden">
 
-      {/* Header - Fixed Height */}
+      {/* Header */}
       <div className="shrink-0 px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-100 flex items-center gap-2">
 
         <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shrink-0">
@@ -220,7 +293,7 @@ export default function EnhancedAiChatPanel({
 
       </div>
 
-      {/* Messages - Independently Scrollable */}
+      {/* Scrollable Messages */}
       <div
         ref={chatContainerRef}
         className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-4"
@@ -258,7 +331,7 @@ export default function EnhancedAiChatPanel({
 
               </div>
 
-              {/* Message Bubble */}
+              {/* Message */}
               <div
                 className={`max-w-[85%] min-w-0 break-words px-3.5 py-2.5 rounded-2xl text-sm shadow-sm ${
                   msg.sender === 'ai'
@@ -289,7 +362,7 @@ export default function EnhancedAiChatPanel({
 
         </AnimatePresence>
 
-        {/* Human-in-the-loop Approval */}
+        {/* Approval Prompt */}
         <AnimatePresence>
 
           {pendingAction && (
@@ -305,7 +378,7 @@ export default function EnhancedAiChatPanel({
 
         </AnimatePresence>
 
-        {/* AI Loading Animation */}
+        {/* Loading Animation */}
         <AnimatePresence>
 
           {loading && (
@@ -327,11 +400,13 @@ export default function EnhancedAiChatPanel({
 
                 <div className="flex items-center gap-1.5">
 
-                  {[0, 0.15, 0.3].map((delay, i) => (
+                  {[0, 0.15, 0.3].map((delay, index) => (
 
                     <motion.div
-                      key={i}
-                      animate={{ y: [0, -5, 0] }}
+                      key={index}
+                      animate={{
+                        y: [0, -5, 0],
+                      }}
                       transition={{
                         duration: 0.5,
                         repeat: Infinity,
@@ -358,7 +433,7 @@ export default function EnhancedAiChatPanel({
 
       </div>
 
-      {/* Input Area - Fixed at Chat Panel Bottom */}
+      {/* Fixed Input Area */}
       <div className="shrink-0 p-3 border-t border-slate-200 bg-white">
 
         <form onSubmit={handleSendMessage}>
@@ -368,15 +443,20 @@ export default function EnhancedAiChatPanel({
             <textarea
               ref={textareaRef}
               value={inputValue}
-              onChange={e => setInputValue(e.target.value)}
+              onChange={e =>
+                setInputValue(e.target.value)
+              }
               onKeyDown={handleKeyDown}
               placeholder="Ask me to improve your resume..."
               rows={1}
-              disabled={loading || !!pendingAction}
+              disabled={
+                loading ||
+                !!pendingAction
+              }
               className="flex-1 min-w-0 bg-transparent text-sm text-slate-900 placeholder-slate-400 resize-none overflow-y-auto focus:outline-none disabled:opacity-50"
               style={{
                 minHeight: '24px',
-                maxHeight: '120px'
+                maxHeight: '120px',
               }}
             />
 
@@ -405,5 +485,6 @@ export default function EnhancedAiChatPanel({
       </div>
 
     </div>
+
   );
 }

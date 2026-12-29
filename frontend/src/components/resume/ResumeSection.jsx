@@ -6,8 +6,6 @@ import SkillsSection from './sections/SkillsSection';
 import CertificationsSection from './sections/CertificationsSection';
 import ProjectsSection from './sections/ProjectsSection';
 
-
-// Map section types to their respective components
 const componentMap = {
   personalInfo: PersonalInfoSection,
   summary: SummarySection,
@@ -18,46 +16,53 @@ const componentMap = {
   projects: ProjectsSection,
 };
 
-
 export default function ResumeSection({
   section,
   globalSettings,
   onClick,
   isSelected,
-  isPreviewMode
+  isPreviewMode,
 }) {
 
   const Component = componentMap[section.type];
 
+  const compactMode =
+    globalSettings.compactMode === true;
+
   if (!Component) {
-
     return (
-
-      <div className="border border-dashed border-red-500 p-4 my-2 text-red-500">
-
-        Error: Unknown section type: {section.type}
-
+      <div className="border border-dashed border-red-500 text-red-500 p-2">
+        Unknown section: {section.type}
       </div>
-
     );
-
   }
 
-
-  // Constrain section width within resume
   let wrapperClasses =
-    'my-4 transition-all rounded-md w-full min-w-0 max-w-full';
+    'flow-root transition-all rounded-md w-full min-w-0 max-w-full';
+
+  if (compactMode) {
+    wrapperClasses += `
+      my-1
+      [&_.mb-3]:!mb-1
+      [&_.mb-4]:!mb-1
+      [&_.mb-6]:!mb-2
+      [&_.mt-3]:!mt-1
+      [&_.mt-4]:!mt-1
+      [&_p]:!leading-[1.2]
+      [&_li]:!leading-[1.2]
+      [&_h2]:!text-[11pt]
+    `;
+  } else {
+    wrapperClasses += ' my-4';
+  }
 
   if (!isPreviewMode) {
 
     wrapperClasses += isSelected
-
       ? ' outline-2 outline-dashed outline-blue-500 outline-offset-4 ring-2 ring-blue-500'
-
       : ' cursor-pointer hover:outline-2 hover:outline-dashed hover:outline-gray-300';
 
   }
-
 
   return (
 
@@ -81,5 +86,4 @@ export default function ResumeSection({
     </div>
 
   );
-
 }
