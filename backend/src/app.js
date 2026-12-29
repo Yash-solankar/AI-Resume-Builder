@@ -12,8 +12,8 @@ const app = express();
 // --- Middleware ---
 const allowedOrigins = [
   "http://localhost:3000",
-  "https://ai-resume-builder-main-five.vercel.app"
-];
+  process.env.FRONTEND_URL
+].filter(Boolean);
 
 app.use(
   cors({
