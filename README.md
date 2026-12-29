@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="YOUR_GITHUB_REPOSITORY_URL">GitHub Repository</a> •
-  <a href="YOUR_LIVE_DEMO_URL">Live Demo</a>
+  <a href="https://github.com/Yash-solankar/AI-Resume-Builder">GitHub Repository</a> •
+  <a href="https://elevatecv-xi-snowy.vercel.app">Live Demo</a>
 </p>
 
 ---
@@ -75,9 +75,6 @@ The result is a more interactive way to create and maintain professional resumes
 
 ### Dashboard
 ![ElevateCV Dashboard](screenshots/dashboard.png)
-
-### Resume Editor
-![Resume Editor](screenshots/resume-editor.png)
 
 ### AI Assistant
 ![AI Assistant](screenshots/ai-assistant.png)
@@ -373,9 +370,9 @@ Make sure you have installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Yash-solankar/AI-Resume-Builder.git
 
-cd AI-Resume-Builder-Main
+cd AI-Resume-Builder
 ```
 
 ### 2. Setup Frontend
@@ -494,6 +491,14 @@ Make sure all three services are running:
 | Python AI Service | http://localhost:8000 |
 
 Open the frontend in your browser and start using ElevateCV.
+
+### Live Deployment URLs
+
+| Service | Platform | URL |
+|---|---|---|
+| Next.js Frontend | Vercel | [Live Application](https://elevatecv-xi-snowy.vercel.app) |
+| Node.js Backend | Render | [Backend Service](https://elevatecv-backend-8smx.onrender.com) |
+| Python AI Service | Render | [AI Service](https://elevatecv-ai-ryvp.onrender.com) |
 
 ---
 
