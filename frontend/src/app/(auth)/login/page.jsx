@@ -27,7 +27,7 @@ export default function LoginPage() {
       login(data.accessToken); // 3. Call the newly defined login function
       
       // 4. Redirect the user to their dashboard!
-      router.push('/my-resumes'); 
+      router.push('/'); 
       
     } catch (err) {
       // If backend throws an error (like "Invalid credentials"), it shows up here

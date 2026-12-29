@@ -3,9 +3,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { apiRequest } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext'; // 1. Import useAuth
+import { useRouter } from 'next/navigation';
 
 export default function SignupPage() {
   const { login } = useAuth(); // 2. Get the login function from context
+  const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -14,28 +16,32 @@ export default function SignupPage() {
   const [error, setError] = useState('');
 
   const handleSignup = async (e) => {
-    e.preventDefault();
-    setError('');
-    
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-    
-    setLoading(true);
-    
-    try {
-      const data = await apiRequest('/auth/signup', {
-        method: 'POST',
-        body: JSON.stringify({ name, email, password }),
-      });
-      login(data.accessToken); // 3. Use context's login function
-    } catch (err) {
-      setError(err.message || 'An error occurred during signup.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  e.preventDefault();
+  setError('');
+
+  if (password !== confirmPassword) {
+    setError('Passwords do not match');
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const data = await apiRequest('/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password }),
+    });
+
+    login(data.accessToken);
+
+    router.replace('/');
+
+  } catch (err) {
+    setError(err.message || 'An error occurred during signup.');
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-white to-blue-50 px-4">
