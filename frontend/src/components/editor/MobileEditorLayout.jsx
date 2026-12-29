@@ -1,9 +1,8 @@
 'use client';
-// Import necessary child components
+
 import LeftPanel from './LeftPanel';
 import RightPanelSectionsList from './RightPanelSectionsList';
 
-// This component receives all the necessary state and handlers from page.jsx
 export default function MobileEditorLayout({
   leftPanelTab,
   setActiveTab,
@@ -11,21 +10,24 @@ export default function MobileEditorLayout({
   globalSettings,
   sections,
   selectedSectionId,
-  // Handlers
   updateSectionContent,
   updateSectionListContent,
   onAddSectionClick,
   updateSectionSettings,
   onGlobalSettingsChange,
-  handleAddSection, // For AI Panel
-  setSelectedSectionId, // For Sections List
+  handleAddSection,
+  setSelectedSectionId,
+  setSections,
+  setGlobalSettings,
 }) {
+
   return (
-    // This div uses lg:hidden, so it only appears on small/medium screens
-    <div className="lg:hidden space-y-4 h-full flex flex-col">
-      {/* Left Panel - Mobile (Takes most of the space) */}
+
+    <div className="lg:hidden h-full min-h-0 flex flex-col gap-4 overflow-hidden">
+
+      {/* Mobile Editor and AI Chat */}
       <LeftPanel
-        className="min-h-[400px] flex-grow" // Allow it to grow
+        className="flex-1 min-h-0"
         activeTab={leftPanelTab}
         setActiveTab={setActiveTab}
         selectedSection={selectedSection}
@@ -37,16 +39,23 @@ export default function MobileEditorLayout({
         updateSectionSettings={updateSectionSettings}
         onGlobalSettingsChange={onGlobalSettingsChange}
         handleAddSection={handleAddSection}
+        setSections={setSections}
+        setGlobalSettings={setGlobalSettings}
       />
 
-      {/* Sections List - Mobile (Smaller, below) */}
-      <RightPanelSectionsList
-        className="flex-shrink-0" // Prevent it from shrinking too much
-        sections={sections}
-        selectedSectionId={selectedSectionId}
-        onSectionSelect={setSelectedSectionId} // Use the correct prop name
-        onAddSectionClick={onAddSectionClick}
-      />
+      {/* Mobile Sections List */}
+      <div className="shrink-0 max-h-[35%] min-h-0 overflow-y-auto overscroll-contain">
+
+        <RightPanelSectionsList
+          sections={sections}
+          selectedSectionId={selectedSectionId}
+          onSectionSelect={setSelectedSectionId}
+          onAddSectionClick={onAddSectionClick}
+        />
+
+      </div>
+
     </div>
+
   );
 }

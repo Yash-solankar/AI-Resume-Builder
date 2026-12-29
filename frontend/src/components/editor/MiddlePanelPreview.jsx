@@ -1,50 +1,94 @@
 'use client';
+
 import { Maximize } from 'lucide-react';
 import ResumeSection from '../resume/ResumeSection';
 import { useState, useLayoutEffect, useRef } from 'react';
 
-const PaginatedPreview = ({ sections, globalSettings, onSectionClick, selectedSectionId, onPreviewClick }) => {
+const PaginatedPreview = ({
+  sections,
+  globalSettings,
+  onSectionClick,
+  selectedSectionId,
+  onPreviewClick
+}) => {
+
   const [pages, setPages] = useState([[]]);
   const sectionRefs = useRef({});
 
   useLayoutEffect(() => {
-    const marginValue = parseFloat(globalSettings.pageMargins) || 20;
+
+    const marginValue =
+      parseFloat(globalSettings.pageMargins) || 20;
+
     const marginPx = marginValue * 3.7795;
+
     const pageHeightPx = 297 * 3.7795;
-    const availableHeight = pageHeightPx - marginPx * 2;
+
+    const availableHeight =
+      pageHeightPx - marginPx * 2;
 
     const newPages = [];
+
     let currentPage = [];
     let currentHeight = 0;
 
     sections.forEach(section => {
+
       const node = sectionRefs.current[section.id];
+
       if (!node) return;
+
       const h = node.offsetHeight;
-      if (currentHeight + h > availableHeight && currentPage.length > 0) {
+
+      if (
+        currentHeight + h > availableHeight &&
+        currentPage.length > 0
+      ) {
+
         newPages.push([...currentPage]);
+
         currentPage = [section];
         currentHeight = h;
+
       } else {
+
         currentPage.push(section);
         currentHeight += h;
+
       }
+
     });
 
-    if (currentPage.length > 0) newPages.push(currentPage);
-    if (JSON.stringify(pages) !== JSON.stringify(newPages)) {
-      setPages(newPages.length > 0 ? newPages : [[]]);
+    if (currentPage.length > 0) {
+      newPages.push(currentPage);
     }
-  }, [sections, globalSettings.pageMargins, pages]);
+
+    const nextPages =
+      newPages.length > 0 ? newPages : [[]];
+
+    if (
+      JSON.stringify(pages) !== JSON.stringify(nextPages)
+    ) {
+      setPages(nextPages);
+    }
+
+  }, [sections, globalSettings, pages]);
 
   return (
-    <div className="space-y-6 py-4" id="resume-preview-container">
-      {/* Hidden measurement div */}
+    <div
+      className="relative shrink-0 space-y-6 py-4"
+      id="resume-preview-container"
+    >
+
+      {/* Hidden Measurement Container */}
       <div
+        aria-hidden="true"
         style={{
           position: 'absolute',
           top: 0,
-          left: '-9999px',
+          left: 0,
+          visibility: 'hidden',
+          pointerEvents: 'none',
           width: '210mm',
           padding: globalSettings.pageMargins,
           fontFamily: globalSettings.fontFamily,
@@ -52,33 +96,60 @@ const PaginatedPreview = ({ sections, globalSettings, onSectionClick, selectedSe
           lineHeight: 1.5,
         }}
       >
+
         {sections.map(section => (
-          <div key={section.id} ref={el => (sectionRefs.current[section.id] = el)}>
-            <ResumeSection section={section} globalSettings={globalSettings} isPreviewMode={true} />
+
+          <div
+            key={section.id}
+            ref={el => {
+              sectionRefs.current[section.id] = el;
+            }}
+          >
+
+            <ResumeSection
+              section={section}
+              globalSettings={globalSettings}
+              isPreviewMode={true}
+            />
+
           </div>
+
         ))}
+
       </div>
 
-      {/* Visible pages */}
+      {/* Visible Resume Pages */}
       {pages.map((pageSections, pageIndex) => (
+
         <div
           key={pageIndex}
           className="resume-page bg-white rounded-lg shadow-2xl border border-slate-200 relative mx-auto"
-          style={{ width: '210mm', minHeight: '297mm', maxHeight: '297mm', overflow: 'hidden' }}
+          style={{
+            width: '210mm',
+            minHeight: '297mm',
+            maxHeight: '297mm',
+            overflow: 'hidden'
+          }}
         >
-          {/* Preview button — positioned OUTSIDE overflow:hidden via absolute on a wrapper */}
+
+          {/* Preview Button */}
           {pageIndex === 0 && (
+
             <div className="absolute top-3 right-3 z-20">
+
               <button
                 onClick={onPreviewClick}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-lg transition-all opacity-0 hover:opacity-100 focus:opacity-100"
-                style={{ opacity: undefined }}
                 title="Full preview"
               >
+
                 <Maximize size={13} />
                 Preview
+
               </button>
+
             </div>
+
           )}
 
           <div
@@ -89,7 +160,9 @@ const PaginatedPreview = ({ sections, globalSettings, onSectionClick, selectedSe
               minHeight: '297mm',
             }}
           >
+
             {pageSections.map(section => (
+
               <ResumeSection
                 key={section.id}
                 section={section}
@@ -98,10 +171,15 @@ const PaginatedPreview = ({ sections, globalSettings, onSectionClick, selectedSe
                 isSelected={selectedSectionId === section.id}
                 isPreviewMode={false}
               />
+
             ))}
+
           </div>
+
         </div>
+
       ))}
+
     </div>
   );
 };
@@ -114,9 +192,15 @@ export default function MiddlePanelPreview({
   onPreviewClick,
   className = '',
 }) {
+
   return (
-    <div className={`hidden lg:flex items-start justify-center overflow-y-auto overflow-x-hidden ${className}`}>
-      <div className="w-full flex justify-center py-4">
+
+    <div
+      className={`hidden lg:block h-full min-h-0 min-w-0 overflow-auto overscroll-contain ${className}`}
+    >
+
+      <div className="w-max min-w-full flex justify-center px-2 py-4">
+
         <PaginatedPreview
           sections={sections}
           globalSettings={globalSettings}
@@ -124,7 +208,10 @@ export default function MiddlePanelPreview({
           selectedSectionId={selectedSectionId}
           onPreviewClick={onPreviewClick}
         />
+
       </div>
+
     </div>
+
   );
 }

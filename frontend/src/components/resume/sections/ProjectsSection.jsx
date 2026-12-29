@@ -1,80 +1,208 @@
 'use client';
-import { Link, Briefcase, Star } from 'lucide-react'; // --- IMPORTED ICONS ---
 
-// --- Reusable Heading Renderer --- (No changes needed here)
-const RenderSectionHeading = ({ title, settings, accentColor, applyAccent }) => {
-    // ... (heading rendering logic remains the same)
-        // 1. Size
-    let sizeClass = 'text-base'; // Default 'M'
-    if (settings.size === 'S') sizeClass = 'text-sm';
-    if (settings.size === 'L') sizeClass = 'text-lg';
-    if (settings.size === 'XL') sizeClass = 'text-xl';
+import { Link, Briefcase } from 'lucide-react';
 
-    // 2. Capitalization
-    const textTransform = settings.capitalization === 'Uppercase' ? 'uppercase' : 'capitalize';
+// Reusable Section Heading
+const RenderSectionHeading = ({
+  title,
+  settings,
+  accentColor,
+  applyAccent
+}) => {
 
-    // 3. Icon
-    let icon = null;
-    const iconColor = applyAccent.includes('Headings') ? accentColor : 'currentColor';
-    // --- Use Briefcase icon for Projects ---
-    if (settings.icon === 'Filled') icon = <Briefcase size={12} className="text-white" />;
-    if (settings.icon === 'Outline') icon = <Briefcase size={12} style={{ color: iconColor }} />;
-    
-    // Style for the filled icon wrapper
-    const iconWrapperClass = settings.icon === 'Filled' 
-      ? 'rounded-full p-0.5' 
-      : '';
-    const iconWrapperStyle = settings.icon === 'Filled' 
-      ? { backgroundColor: applyAccent.includes('Headings') ? accentColor : '#1e293b' } 
+  let sizeClass = 'text-base';
+
+  if (settings.size === 'S') sizeClass = 'text-sm';
+  if (settings.size === 'L') sizeClass = 'text-lg';
+  if (settings.size === 'XL') sizeClass = 'text-xl';
+
+  const textTransform =
+    settings.capitalization === 'Uppercase'
+      ? 'uppercase'
+      : 'capitalize';
+
+  let icon = null;
+
+  const iconColor = applyAccent.includes('Headings')
+    ? accentColor
+    : 'currentColor';
+
+  if (settings.icon === 'Filled') {
+    icon = <Briefcase size={12} className="text-white" />;
+  }
+
+  if (settings.icon === 'Outline') {
+    icon = <Briefcase size={12} style={{ color: iconColor }} />;
+  }
+
+  const iconWrapperClass =
+    settings.icon === 'Filled'
+      ? 'rounded-full p-0.5 shrink-0'
+      : 'shrink-0';
+
+  const iconWrapperStyle =
+    settings.icon === 'Filled'
+      ? {
+          backgroundColor: applyAccent.includes('Headings')
+            ? accentColor
+            : '#1e293b'
+        }
       : {};
 
-    // 4. Style
-    const headingContent = (
-      <div className="flex items-center gap-2">
-        {icon && <span className={iconWrapperClass} style={iconWrapperStyle}>{icon}</span>}
-        <span 
-          className={`${sizeClass} font-bold tracking-wider`}
-          style={{ 
-            textTransform: textTransform,
-            // --- FIX: Default color is black (slate-900) ---
-            color: applyAccent.includes('Headings') ? accentColor : '#1e293b'
+  const headingContent = (
+
+    <div className="flex items-center gap-2 min-w-0">
+
+      {icon && (
+        <span
+          className={iconWrapperClass}
+          style={iconWrapperStyle}
+        >
+          {icon}
+        </span>
+      )}
+
+      <span
+        className={`${sizeClass} font-bold tracking-wider break-words min-w-0`}
+        style={{
+          textTransform,
+          overflowWrap: 'anywhere',
+          color: applyAccent.includes('Headings')
+            ? accentColor
+            : '#1e293b'
+        }}
+      >
+        {title}
+      </span>
+
+    </div>
+
+  );
+
+  const lineColor = applyAccent.includes('Headings Line')
+    ? accentColor
+    : '#cbd5e1';
+
+  switch (settings.style) {
+
+    case 'Boxed':
+      return (
+        <div
+          className="p-2 mb-3"
+          style={{
+            borderColor: lineColor,
+            borderWidth: '1px'
           }}
         >
-          {title}
-        </span>
-      </div>
-    );
-    
-    // Determine line color
-    const lineColor = applyAccent.includes('Headings Line') ? accentColor : '#cbd5e1'; // slate-300
+          {headingContent}
+        </div>
+      );
 
-    // This renders the different visual styles (lines, boxes, etc.)
-    switch (settings.style) {
-        case 'Boxed':
-            return <div className="p-2 mb-3" style={{ borderColor: lineColor, borderWidth: '1px' }}>{headingContent}</div>;
-        case 'Solid':
-            return <div className="p-2 mb-3" style={{ backgroundColor: accentColor + '20' }}>{headingContent}</div>; // 20% opacity
-        case 'DoubleLine':
-            return <div className="py-1 mb-3" style={{ borderTop: `2px solid ${lineColor}`, borderBottom: `2px solid ${lineColor}` }}>{headingContent}</div>;
-        case 'BottomLine':
-            return <div className="pb-1 mb-3" style={{ borderBottom: `2px solid ${lineColor}` }}>{headingContent}</div>;
-        case 'Side':
-            return <div className="pl-2 mb-3" style={{ borderLeft: `4px solid ${lineColor}` }}>{headingContent}</div>;
-        case 'Wavy':
-             return <div className="pb-1 mb-3" style={{ borderBottom: `2px dashed ${lineColor}` }}>{headingContent}</div>;
-        case 'SingleLine':
-        default:
-            return <div className="pb-1 mb-3"><div className="flex items-center justify-between">{headingContent} <div className="flex-1 h-px ml-4" style={{ backgroundColor: lineColor }} /></div></div>;
-    }
+    case 'Solid':
+      return (
+        <div
+          className="p-2 mb-3"
+          style={{
+            backgroundColor: accentColor + '20'
+          }}
+        >
+          {headingContent}
+        </div>
+      );
+
+    case 'DoubleLine':
+      return (
+        <div
+          className="py-1 mb-3"
+          style={{
+            borderTop: `2px solid ${lineColor}`,
+            borderBottom: `2px solid ${lineColor}`
+          }}
+        >
+          {headingContent}
+        </div>
+      );
+
+    case 'BottomLine':
+      return (
+        <div
+          className="pb-1 mb-3"
+          style={{
+            borderBottom: `2px solid ${lineColor}`
+          }}
+        >
+          {headingContent}
+        </div>
+      );
+
+    case 'Side':
+      return (
+        <div
+          className="pl-2 mb-3"
+          style={{
+            borderLeft: `4px solid ${lineColor}`
+          }}
+        >
+          {headingContent}
+        </div>
+      );
+
+    case 'Wavy':
+      return (
+        <div
+          className="pb-1 mb-3"
+          style={{
+            borderBottom: `2px dashed ${lineColor}`
+          }}
+        >
+          {headingContent}
+        </div>
+      );
+
+    case 'SingleLine':
+    default:
+      return (
+        <div className="pb-1 mb-3">
+
+          <div className="flex items-center justify-between min-w-0">
+
+            {headingContent}
+
+            <div
+              className="flex-1 min-w-0 h-px ml-4"
+              style={{
+                backgroundColor: lineColor
+              }}
+            />
+
+          </div>
+
+        </div>
+      );
+
+  }
 };
 
 
-// --- Main Section Component ---
-export default function ProjectsSection({ content, settings, globalSettings }) {
-  const visibleProjects = (Array.isArray(content) ? content : []).filter(proj => !proj.hidden);
+// Main Projects Section
+export default function ProjectsSection({
+  content,
+  settings,
+  globalSettings
+}) {
+
+  const visibleProjects = (
+    Array.isArray(content) ? content : []
+  ).filter(proj => !proj.hidden);
+
   const accent = settings.colors.accent;
-  const applyAccent = settings.colors.applyAccent || [];
-  const accentName = applyAccent.includes('Name');
+
+  const applyAccent =
+    settings.colors.applyAccent || [];
+
+  const accentName =
+    applyAccent.includes('Name');
+
   const fontSize = globalSettings.fontSize;
 
   const sectionStyle = {
@@ -82,117 +210,313 @@ export default function ProjectsSection({ content, settings, globalSettings }) {
     marginBottom: `${parseFloat(settings.spacing.marginTB)}px`,
     marginLeft: `${parseFloat(settings.spacing.marginLR)}px`,
     marginRight: `${parseFloat(settings.spacing.marginLR)}px`,
+    minWidth: 0,
+    boxSizing: 'border-box',
   };
 
   const entryStyle = {
-    fontSize: fontSize,
-    // --- FIX: Apply lineHeight ---
+    fontSize,
     lineHeight: settings.spacing.lineHeight,
+    minWidth: 0,
+    maxWidth: '100%',
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+    wordBreak: 'normal',
   };
 
+  const descriptionStyle = {
+    ...entryStyle,
+    width: '100%',
+    maxWidth: '100%',
+    minWidth: 0,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
+    wordBreak: 'normal',
+    boxSizing: 'border-box',
+  };
+
+
   const renderLayout = () => {
+
     if (visibleProjects.length === 0) {
-      return <p className="text-slate-500" style={{ fontSize: fontSize }}>Add projects from the 'Content' panel.</p>;
+
+      return (
+        <p
+          className="text-slate-500"
+          style={{ fontSize }}
+        >
+          Add projects from the 'Content' panel.
+        </p>
+      );
+
     }
 
     switch (settings.layout) {
-      case 'Grid':
-        const colMap = { 'Grid-1': 1, 'Grid-2': 2, 'Grid-3': 3, 'Grid-4': 4 };
-        const gridCols = colMap[settings.gridStyle] || 1; 
-        const gapValue = `${parseFloat(settings.spacing.entrySpacing)}px`;
+
+      case 'Grid': {
+
+        const colMap = {
+          'Grid-1': 1,
+          'Grid-2': 2,
+          'Grid-3': 3,
+          'Grid-4': 4
+        };
+
+        const gridCols =
+          colMap[settings.gridStyle] || 1;
+
+        const gapValue =
+          `${parseFloat(settings.spacing.entrySpacing)}px`;
 
         return (
-          <div 
-            className="grid" 
-            style={{ 
-              gridTemplateColumns: `repeat(${gridCols}, 1fr)`,
-              gap: gapValue 
+
+          <div
+            className="grid w-full min-w-0 max-w-full"
+            style={{
+              gridTemplateColumns:
+                `repeat(${gridCols}, minmax(0, 1fr))`,
+              gap: gapValue
             }}
           >
+
             {visibleProjects.map(project => (
-              <div key={project.id} style={entryStyle}> 
+
+              <div
+                key={project.id}
+                className="w-full min-w-0 max-w-full"
+                style={entryStyle}
+              >
+
                 {/* Project Header */}
-                <div className="flex justify-between items-start mb-0.5">
-                  <h3 className="font-bold text-slate-900" style={{ color: accentName ? accent : undefined }}>
+                <div className="flex flex-wrap justify-between items-start gap-x-4 gap-y-1 mb-0.5 min-w-0">
+
+                  <h3
+                    className="font-bold text-slate-900 flex-1 min-w-0 break-words"
+                    style={{
+                      color: accentName
+                        ? accent
+                        : undefined,
+                      overflowWrap: 'anywhere'
+                    }}
+                  >
+
                     {project.link ? (
-                      <a href={project.link} target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1.5">
-                        {project.name || 'Project Name'}
-                        <Link size={12} className="opacity-60" />
+
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:underline flex items-start gap-1.5 min-w-0 max-w-full"
+                      >
+
+                        <span
+                          className="min-w-0 break-words"
+                          style={{
+                            overflowWrap: 'anywhere'
+                          }}
+                        >
+                          {project.name || 'Project Name'}
+                        </span>
+
+                        <Link
+                          size={12}
+                          className="opacity-60 shrink-0 mt-1"
+                        />
+
                       </a>
+
                     ) : (
+
                       project.name || 'Project Name'
+
                     )}
+
                   </h3>
-                  <p className="text-slate-600 whitespace-nowrap ml-4 font-medium">
-                    {project.startDate}{project.endDate ? ` - ${project.endDate}` : ''}
-                  </p>
+
+                  {/* Project Dates */}
+                  {(project.startDate || project.endDate) && (
+
+                    <p
+                      className="text-slate-600 font-medium text-right max-w-full"
+                      style={{
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere'
+                      }}
+                    >
+
+                      {project.startDate}
+
+                      {project.endDate
+                        ? ` - ${project.endDate}`
+                        : ''
+                      }
+
+                    </p>
+
+                  )}
+
                 </div>
-                {/* Subtitle */}
+
+                {/* Project Subtitle / Tech Stack */}
                 {project.subtitle && (
-                  <p className="font-semibold text-slate-700 mb-1">
+
+                  <p
+                    className="font-semibold text-slate-700 mb-1 min-w-0 max-w-full break-words"
+                    style={{
+                      whiteSpace: 'normal',
+                      overflowWrap: 'anywhere'
+                    }}
+                  >
+
                     {project.subtitle}
+
                   </p>
+
                 )}
-                {/* --- FIX: Apply entryStyle here and remove leading-* class --- */}
+
+                {/* Project Description */}
                 <div
-                    className="rich-text-content text-slate-700 mt-1" // Removed leading-relaxed
-                    style={entryStyle} // Apply styles
-                    dangerouslySetInnerHTML={{ __html: project.description || '' }}
+                  className="
+                    rich-text-content
+                    text-slate-700
+                    mt-1
+                    w-full
+                    min-w-0
+                    max-w-full
+                    whitespace-pre-wrap
+                    break-words
+                    [&_p]:!whitespace-pre-wrap
+                    [&_li]:!whitespace-pre-wrap
+                    [&_*]:max-w-full
+                    [&_*]:[overflow-wrap:anywhere]
+                  "
+                  style={descriptionStyle}
+                  dangerouslySetInnerHTML={{
+                    __html: project.description || ''
+                  }}
                 />
+
               </div>
+
             ))}
+
           </div>
+
         );
+
+      }
+
 
       case 'Compact':
+
         return (
-          <p className="text-slate-700" style={{ color: accentName ? accent : undefined, ...entryStyle }}>
-            {visibleProjects.map(proj => proj.name).join(' • ')}
+
+          <p
+            className="text-slate-700 min-w-0 max-w-full break-words whitespace-normal"
+            style={{
+              ...entryStyle,
+              color: accentName ? accent : undefined
+            }}
+          >
+
+            {visibleProjects
+              .map(proj => proj.name)
+              .join(' • ')
+            }
+
           </p>
+
         );
 
-      case 'Bubble':
-        const bubbleColor = accentName ? accent : settings.colors.accent; // Use accent for bubble if name isn't
+
+      case 'Bubble': {
+
+        const bubbleColor =
+          accentName ? accent : settings.colors.accent;
+
         return (
-          <div className="flex flex-wrap" style={{ gap: `${parseFloat(settings.spacing.entrySpacing)}px` }}>
+
+          <div
+            className="flex flex-wrap min-w-0 max-w-full"
+            style={{
+              gap: `${parseFloat(settings.spacing.entrySpacing)}px`
+            }}
+          >
+
             {visibleProjects.map(proj => (
-              <span 
+
+              <span
                 key={proj.id}
-                className="px-3 py-1 font-medium rounded-full"
-                style={{ 
-                    backgroundColor: bubbleColor + '20', 
-                    color: bubbleColor,
-                    fontSize: fontSize,
-                    // --- FIX: Apply lineHeight ---
-                    lineHeight: settings.spacing.lineHeight,
+                className="px-3 py-1 font-medium rounded-full max-w-full break-words"
+                style={{
+                  backgroundColor: bubbleColor + '20',
+                  color: bubbleColor,
+                  fontSize,
+                  lineHeight: settings.spacing.lineHeight,
+                  whiteSpace: 'normal',
+                  overflowWrap: 'anywhere'
                 }}
               >
+
                 {proj.name || 'Project'}
+
               </span>
+
             ))}
+
           </div>
+
         );
 
+      }
+
+
       default:
-        return <p className="text-red-500" style={{ fontSize: fontSize }}>Unknown layout: {settings.layout}</p>;
+
+        return (
+
+          <p
+            className="text-red-500"
+            style={{ fontSize }}
+          >
+
+            Unknown layout: {settings.layout}
+
+          </p>
+
+        );
+
     }
+
   };
 
+
   return (
-    <section style={sectionStyle}>
+
+    <section
+      className="min-w-0 max-w-full"
+      style={sectionStyle}
+    >
+
       {settings.showSectionTitle && (
-        <RenderSectionHeading 
-          title={settings.sectionTitle || 'Projects'} 
-          settings={settings.heading} 
+
+        <RenderSectionHeading
+          title={settings.sectionTitle || 'Projects'}
+          settings={settings.heading}
           accentColor={settings.colors.accent}
           applyAccent={settings.colors.applyAccent || []}
         />
-      )}
-      
-      <div>
-        {renderLayout()}
-      </div>
-    </section>
-  );
-}
 
+      )}
+
+      <div className="w-full min-w-0 max-w-full">
+
+        {renderLayout()}
+
+      </div>
+
+    </section>
+
+  );
+
+}
